@@ -38,6 +38,11 @@ interface FutureState {
   calendarEvents: CalendarEvent[];
   isGoogleConnected: boolean;
 
+  // Onboarding状態
+  hasCompletedOnboarding: boolean;
+  setOnboardingComplete: () => void;
+  loadOnboardingState: () => void;
+
   // アクション
   toggleRoutine: (id: string) => void;
   submitRoutines: () => void;
@@ -51,14 +56,14 @@ export const useFutureStore = create<FutureState>((set) => ({
     videoUrl: '/videos/positive-default.mp4',
     score: 75,
     nextEvent: 'English Presentation',
-    generatedAt: new Date().toISOString(),
+    generatedAt: '2025-11-12T00:00:00.000Z',
   },
   negativeVideo: {
     type: 'negative',
     videoUrl: '/videos/negative-default.mp4',
     score: 25,
     nextEvent: 'English Presentation',
-    generatedAt: new Date().toISOString(),
+    generatedAt: '2025-11-12T00:00:00.000Z',
   },
   isRegenerating: false,
 
@@ -92,6 +97,23 @@ export const useFutureStore = create<FutureState>((set) => ({
     },
   ],
   isGoogleConnected: true,
+
+  // Onboarding状態 (デフォルトはfalse、クライアントサイドで読み込み)
+  hasCompletedOnboarding: false,
+
+  loadOnboardingState: () => {
+    if (typeof window !== 'undefined') {
+      const completed = localStorage.getItem('onboarding_complete') === 'true';
+      set({ hasCompletedOnboarding: completed });
+    }
+  },
+
+  setOnboardingComplete: () => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('onboarding_complete', 'true');
+    }
+    set({ hasCompletedOnboarding: true });
+  },
 
   // アクション実装
   toggleRoutine: (id: string) => {

@@ -1,28 +1,58 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import { VideoCard } from '@/components/VideoCard';
 import { RoutinePanel } from '@/components/RoutinePanel';
 import { GooglePanel } from '@/components/GooglePanel';
 import { Toast } from '@/components/Toast';
+import { SplashScreen } from '@/components/SplashScreen';
+import { OnboardingWizard } from '@/components/OnboardingWizard';
 import { useFutureStore } from '@/lib/store';
 
 export default function Home() {
-  const { positiveVideo, negativeVideo } = useFutureStore();
+  const { positiveVideo, negativeVideo, hasCompletedOnboarding, setOnboardingComplete, loadOnboardingState } = useFutureStore();
+  const [showSplash, setShowSplash] = useState(true);
+  const [showOnboarding, setShowOnboarding] = useState(false);
+
+  // Load onboarding state from localStorage on mount
+  useEffect(() => {
+    loadOnboardingState();
+  }, [loadOnboardingState]);
+
+  const handleSplashComplete = () => {
+    setShowSplash(false);
+    if (!hasCompletedOnboarding) {
+      setShowOnboarding(true);
+    }
+  };
+
+  const handleOnboardingComplete = () => {
+    setOnboardingComplete();
+    setShowOnboarding(false);
+  };
 
   return (
-    <main className="bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950">
-      {/* Hero Section - 動画セクション */}
+    <>
+      {/* Splash Screen */}
+      {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
+
+      {/* Onboarding Wizard */}
+      {showOnboarding && <OnboardingWizard onComplete={handleOnboardingComplete} />}
+
+      {/* Main Dashboard */}
+      <main className="bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950">
+        {/* Hero Section - 動画セクション */}
       <section className="min-h-screen flex flex-col justify-center items-center px-8 py-12">
         {/* ヘッダー */}
         <div className="max-w-7xl w-full mx-auto mb-12 text-center">
           <h1 className="text-6xl md:text-7xl font-bold text-white mb-4 bg-gradient-to-r from-orange-400 to-orange-600 bg-clip-text text-transparent">
-            30 Days Later
+            Sam's 30 Days Later
           </h1>
           <p className="text-gray-400 text-xl mb-2">
-            Your choices shape your future
+            Your daily choices shape both futures
           </p>
           <p className="text-gray-500 text-sm">
-            Scroll down to explore your dashboard
+            Scroll down to manage your routines
           </p>
         </div>
 
@@ -76,8 +106,9 @@ export default function Home() {
         </div>
       </section>
 
-      {/* トースト通知 */}
-      <Toast />
-    </main>
+        {/* トースト通知 */}
+        <Toast />
+      </main>
+    </>
   );
 }
